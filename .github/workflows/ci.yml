@@ -1,0 +1,125 @@
+name: PicoForge CI
+
+on:
+  push:
+    branches:
+      - main
+      - release
+  pull_request:
+    branches:
+      - "**"
+
+env:
+  CARGO_TERM_COLOR: always
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: 代码质量检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 安装固定版本的 Rust 工具链
+        run: rustup show
+
+      - name: 缓存 Cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: 安装依赖（Linux）
+        run: |
+          sudo apt-get update
+          sudo apt install -y \
+            pkg-config libpcsclite-dev libudev-dev libvulkan-dev \
+            libwayland-dev wayland-protocols libxkbcommon-dev \
+            libxcb1-dev libxkbcommon-x11-dev libfontconfig1-dev \
+            libasound2-dev libdbus-1-dev libx11-dev \
+            libxcb-shape0-dev libxcb-xfixes0-dev libusb-1.0-0-dev
+
+      - name: 检查格式
+        run: cargo fmt --all -- --check
+
+      - name: 运行 cargo check
+        run: cargo check --locked --all-targets
+
+      - name: 运行 clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: 检查缺失的文档
+        run: RUSTFLAGS="-D missing_docs" cargo check --locked --all-targets
+
+      - name: 检查文档构建是否无误
+        run: RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps --document-private-items
+
+      - name: 构建项目
+        run: cargo build --locked --verbose
+
+      - name: 运行测试
+        run: cargo test --locked --verbose
+
+  verify-build:
+    name: 构建（${{ matrix.platform }} / ${{ matrix.target }}）
+    needs: checks
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            target: aarch64-apple-darwin
+          - platform: windows-latest
+            target: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 安装固定版本的 Rust 工具链
+        run: rustup show
+
+      - name: 安装目标平台
+        run: rustup target add ${{ matrix.target }}
+
+      - name: 缓存 Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.platform }}-${{ matrix.target }}
+
+      - name: 构建
+        run: cargo build --locked --release --verbose --target ${{ matrix.target }}
+
+      - name: 打包并验证 macOS 应用
+        if: runner.os == 'macOS'
+        run: .github/scripts/package_macos.sh ${{ matrix.target }}
+
+  audit:
+    name: 安全审计
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      checks: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: rustsec/audit-check@858dc40f52ca2b8570b7a997c1c4e35c6fc9a432
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+  codeql:
+    name: CodeQL 分析
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 初始化 CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: rust
+          build-mode: none
+
+      - name: 执行 CodeQL 分析
+        uses: github/codeql-action/analyze@v4

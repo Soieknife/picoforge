@@ -1,0 +1,49 @@
+name: 镜像同步
+
+on:
+  push:
+  delete:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  # 仅在上游仓库运行：镜像推送需要各平台的部署密钥，fork 中不存在这些密钥。
+  mirror-gitlab:
+    if: github.repository == 'Soieknife/picoforge'
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    steps:
+      - run: git clone --bare "https://github.com/${{ github.repository }}.git" .
+      - run: git push --mirror "https://${GITLAB_USERNAME}:${GITLAB_TOKEN}@gitlab.com/librekeys/picoforge.git"
+        env:
+          GITLAB_USERNAME: ${{ secrets.GITLAB_USERNAME }}
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+
+  mirror-codeberg:
+    if: github.repository == 'Soieknife/picoforge'
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    steps:
+      - run: git clone --bare "https://github.com/${{ github.repository }}.git" .
+      - run: git push --mirror "https://${CODEBERG_USERNAME}:${CODEBERG_TOKEN}@codeberg.org/librekeys/picoforge.git"
+        env:
+          CODEBERG_USERNAME: ${{ secrets.CODEBERG_USERNAME }}
+          CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
+
+  mirror-disroot:
+    if: github.repository == 'Soieknife/picoforge'
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    steps:
+      - run: git clone --bare "https://github.com/${{ github.repository }}.git" .
+      - run: git push --mirror "https://${DISROOT_USERNAME}:${DISROOT_TOKEN}@git.disroot.org/librekeys/picoforge.git"
+        env:
+          DISROOT_USERNAME: ${{ secrets.DISROOT_USERNAME }}
+          DISROOT_TOKEN: ${{ secrets.DISROOT_TOKEN }}

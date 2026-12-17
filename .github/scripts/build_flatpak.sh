@@ -1,0 +1,65 @@
+#!/bin/bash
+set -e
+
+# ──────────────────────────────────────────────
+# 工具函数
+# ──────────────────────────────────────────────
+
+parse_platform() {
+    local platform="$1"
+    case "${platform}" in
+        ubuntu-24.04-arm)
+            echo "arm64 aarch64"
+            ;;
+        *)
+            echo "x86-64 x86_64"
+            ;;
+    esac
+}
+
+# ──────────────────────────────────────────────
+# 构建步骤
+# ──────────────────────────────────────────────
+
+setup_runtime() {
+    local flatpak_arch="$1"
+
+    flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+    flatpak install --user -y flathub \
+        org.freedesktop.Platform//26.08 \
+        org.freedesktop.Sdk//26.08 \
+        org.freedesktop.Sdk.Extension.rust-stable//26.08
+}
+
+build_flatpak() {
+    local flatpak_arch="$1"
+    flatpak-builder --user --arch="${flatpak_arch}" --force-clean --repo=repo build-dir .github/manifests/in.suyogtandel.picoforge.json
+}
+
+bundle_flatpak() {
+    local version="$1"
+    local arch="$2"
+    flatpak build-bundle repo "picoforge_${version}_${arch}.flatpak" in.suyogtandel.picoforge
+}
+
+# ──────────────────────────────────────────────
+# 主流程
+# ──────────────────────────────────────────────
+main() {
+    local platform="${1}"
+
+    local ver
+    ver="${version:-0.0.0}"
+
+    local arch_flatpak_arch
+    arch_flatpak_arch="$(parse_platform "${platform}")"
+    read -r arch flatpak_arch <<< "${arch_flatpak_arch}"
+
+    echo "正在为架构 ${flatpak_arch} 构建 Flatpak（版本：${ver}）"
+
+    setup_runtime "${flatpak_arch}"
+    build_flatpak "${flatpak_arch}"
+    bundle_flatpak "${ver}" "${arch}"
+}
+
+main "$@"

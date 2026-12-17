@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=PicoForge
+Exec=picoforge
+Icon=in.suyogtandel.picoforge
+Terminal=false
+Categories=Utility;
+Keywords=配置;
+StartupWMClass=in.suyogtandel.picoforge
+StartupNotify=true
+DBusActivatable=false

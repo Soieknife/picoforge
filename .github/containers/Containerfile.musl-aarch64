@@ -1,0 +1,43 @@
+FROM alpine:latest
+
+# Install build dependencies, linux-headers, and libraries
+RUN apk add --no-cache \
+        build-base \
+        linux-headers \
+        pkgconf \
+        curl \
+        git \
+        file \
+        wget \
+        patchelf \
+        bash \
+        gcompat \
+        desktop-file-utils \
+        fontconfig-dev \
+        freetype-dev \
+        libxcb-dev \
+        libxkbcommon-dev \
+        pcsc-lite-dev \
+        eudev-dev \
+        vulkan-headers
+
+ENV RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/usr/local/cargo \
+    PATH=/usr/local/cargo/bin:$PATH \
+    RUSTFLAGS="-C target-feature=-crt-static"
+
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | \
+    sh -s -- -y --no-modify-path --profile minimal --default-host aarch64-unknown-linux-musl --default-toolchain stable && \
+    rustc --version && cargo --version
+
+# Install pre-extracted linuxdeploy for aarch64 (runs via gcompat)
+RUN wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-aarch64.AppImage -O /tmp/linuxdeploy.AppImage && \
+    chmod +x /tmp/linuxdeploy.AppImage && \
+    cd /tmp && /tmp/linuxdeploy.AppImage --appimage-extract && \
+    mv /tmp/squashfs-root /usr/local/share/linuxdeploy && \
+    ln -s /usr/local/share/linuxdeploy/AppRun /usr/local/bin/linuxdeploy && \
+    rm -f /usr/local/share/linuxdeploy/usr/bin/strip && \
+    ln -s /usr/bin/strip /usr/local/share/linuxdeploy/usr/bin/strip && \
+    rm /tmp/linuxdeploy.AppImage
+
+WORKDIR /workspace

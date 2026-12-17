@@ -1,0 +1,86 @@
+[package]
+name = "picoforge"
+version = "0.11.0"
+description = "一款用于配置和管理运行 RS-Key 或 pico-fido 固件的硬件安全密钥的桌面工具。"
+authors = ["Suyog Tandel", "PicoForge Contributers"]
+license = "AGPL-3.0"
+edition = "2024"
+rust-version = "1.100"
+build = "build.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+log = "0.4"                                      # 日志门面
+log4rs = "1"                                     # 用于输出到标准输出（如 stdout）
+directories = "6"                                # 用于处理应用配置/数据目录
+
+# 设备管理后端：
+pcsc = "2"            # 标准智能卡 API（用于连接密钥）
+hex = "0.4"           # 用于解析 VID/PID 字符串
+byteorder = "1.5"     # 写入大端数字所必需（固件要求）
+thiserror = "2"       # 让自定义错误处理更加简单
+# macos-shared-device 以非独占方式打开 FIDO HID；否则 macOS 会独占
+# FIDO 设备，导致 hidapi 的 open 失败（0xE00002C5），使整个 FIDO 传输
+# 无法使用。该特性在 Linux/Windows 上无影响。参见 hid_darwin_set_open_exclusive。
+hidapi = { version = "2.6", features = ["macos-shared-device"] } # fido2 + 非标准命令
+serde_cbor_2 = "0.13"
+rand = "0.10"
+bitflags = "2.13"
+base64 = "0.23"       # 用于将 DER 证书编码为 PEM
+ring = "0.17"         # 用于使用 pin token 对 fido2 消息签名
+aes = "0.9"
+cbc = "0.2"
+bip39 = "3"           # 用于将 FIDO 种子备份显示为 24 个单词的助记词
+
+# 应用 UI：
+gpui-kit = "=0.9.0"
+rust-embed = "8.14"
+
+[profile.dev]
+incremental = true  # 以较小的步骤编译二进制文件。
+codegen-units = 256
+opt-level = 1       # 优先保证速度。如果更看重二进制文件体积，请使用 `z`。
+
+[profile.release]
+codegen-units = 1 # 让 LLVM 进行更好的优化。
+lto = true        # 启用链接时优化，但尚不稳定。
+opt-level = 3     # 优先保证速度。如果更看重二进制文件体积，请使用 `z`。
+# panic = "abort"   # 通过禁用 panic 处理程序提升性能。
+strip = true # 确保移除调试符号。
+
+[target.'cfg(windows)'.build-dependencies]
+tauri-winres = "0.3"
+
+# Tauri winres 配置：
+[package.metadata.tauri-winres]
+FileDescription = "一款用于配置和管理运行 RS-Key 或 pico-fido 固件的硬件安全密钥的桌面工具。"
+ProductName = "PicoForge"
+OriginalFilename = "picoforge.exe"
+LegalCopyright = "Copyright © 2026 Suyog Tandel"
+
+# Cargo-Packager 配置：
+[package.metadata.packager]
+name = "picoforge"
+productName = "picoforge"
+description = "一款用于配置和管理运行 RS-Key 或 pico-fido 固件的硬件安全密钥的桌面工具。"
+category = "Utility"
+authors = ["Suyog Tandel", "PicoForge Contributers"]
+identifier = "in.suyogtandel.picoforge"
+license_file = "LICENSE"
+
+icons = [
+    "./static/appIcons/icon.icns",
+    "./static/appIcons/icon.png",
+    "./static/appIcons/icon.ico",
+]
+
+[package.metadata.packager.macos]
+info_plist_path = "Info.plist"
+
+[package.metadata.packager.linux]
+generate_desktop_entry = false
+
+[package.metadata.packager.appimage]
+excluded_libraries = ["libpcsclite*.so*"]
+files = { "data/in.suyogtandel.picoforge.desktop" = "usr/share/applications/in.suyogtandel.picoforge.desktop", "static/appIcons/in.suyogtandel.picoforge-symbolic.svg" = "usr/share/icons/hicolor/symbolic/apps/in.suyogtandel.picoforge-symbolic.svg", "static/appIcons/in.suyogtandel.picoforge.svg" = "usr/share/icons/hicolor/scalable/apps/in.suyogtandel.picoforge.svg" }

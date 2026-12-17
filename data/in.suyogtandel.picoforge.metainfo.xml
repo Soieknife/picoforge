@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<component type="desktop-application">
+  <id>in.suyogtandel.picoforge</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+
+  <name>PicoForge</name>
+  <summary>安全密钥配置工具</summary>
+  <description>
+    <p
+    >PicoForge 是一款用于配置和管理 pico-fido 与 LibreKeys 安全密钥的桌面应用程序。它使用 Rust 和 GPUI 构建，提供直观的界面，可读取设备信息、配置 USB 标识符、调整 LED 设置、管理安全功能并监控存储的凭据。</p>
+  </description>
+
+  <developer id="in.suyogtandel">
+    <name>Suyog Tandel</name>
+  </developer>
+
+  <url type="homepage">https://github.com/librekeys/picoforge</url>
+  <url type="vcs-browser">https://github.com/librekeys/picoforge</url>
+  <url type="bugtracker">https://github.com/librekeys/picoforge/issues</url>
+  <url type="help">https://github.com/librekeys/picoforge/wiki</url>
+  <url type="donation">https://ko-fi.com/lockedmutex</url>
+  <url type="contact">https://matrix.to/#/%23librekeys:matrix.org</url>
+  <url type="contribute">https://github.com/librekeys/picoforge/blob/main/.github/CONTRIBUTING.md</url>
+
+  <launchable type="desktop-id">in.suyogtandel.picoforge.desktop</launchable>
+  <content_rating type="oars-1.1" />
+
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#9088a0</color>
+    <color type="primary" scheme_preference="dark">#3d3846</color>
+  </branding>
+
+  <screenshots>
+    <screenshot type="default">
+      <image
+      >https://raw.githubusercontent.com/librekeys/picoforge/refs/tags/v0.7.1/data/screenshots/screenshot-1.webp</image>
+      <caption>主界面</caption>
+    </screenshot>
+    <screenshot>
+      <image
+      >https://raw.githubusercontent.com/librekeys/picoforge/refs/tags/v0.7.1/data/screenshots/screenshot-2.webp</image>
+      <caption>通行密钥管理</caption>
+    </screenshot>
+    <screenshot>
+      <image
+      >https://raw.githubusercontent.com/librekeys/picoforge/refs/tags/v0.7.1/data/screenshots/screenshot-3.webp</image>
+      <caption>配置界面</caption>
+    </screenshot>
+  </screenshots>
+
+  <releases>
+    <release version="0.10.2" date="2026-12-15">
+        <url type="details">https://github.com/librekeys/picoforge/releases/tag/v0.10.2</url>
+        <description translate="no">
+        <p>0.10.2 版本</p>
+        <ul>
+            <li>当连接多个密钥时，可以选择要管理的安全密钥。</li>
+            <li>在受支持的固件上通过 CCID 使用 RS-Key FIDO 接口，包括在 Windows 上无需管理员权限的情况。</li>
+            <li>通过 PC/SC 识别 Pico FIDO 8.2 板卡，并为 CCID 连接保留 USB 设备详情。</li>
+            <li>在配置账户时接受较短的 OATH 密钥。</li>
+            <li>使用 GPUI Kit 刷新界面，并修复 macOS 上的启动和页面渲染问题。</li>
+        </ul>
+        </description>
+    </release>
+    <release version="0.9.0" date="2026-07-30">
+        <url type="details">https://github.com/librekeys/picoforge/releases/tag/v0.9.0</url>
+        <description translate="no">
+        <p>0.9.0 版本</p>
+        <ul>
+            <li>使用一致的 PFButton 主题统一所有管理界面的按钮样式</li>
+            <li>将锁定、PIV、OpenPGP、槽位、账户、备份和证明界面上的幽灵样式按钮替换为带样式的变体</li>
+            <li>修复 OATH 密码对话框显示“输入 FIDO PIN”而不是“OATH 密码”的问题</li>
+        </ul>
+        </description>
+    </release>
+    <release version="0.8.0" date="2026-07-28">
+        <url type="details">https://github.com/librekeys/picoforge/releases/tag/v0.8.0</url>
+        <description translate="no">
+        <p>0.8.0 版本</p>
+        <ul>
+            <li>完整支持 RS-Key 固件及 CCID 应用管理：OATH（账户/2FA TOTP）、PIV 证书、OpenPGP 卡和 OTP 槽位烧录</li>
+            <li>FIDO 种子备份 —— 将 RS-Key 恢复种子导出为 BIP39 助记词</li>
+            <li>设备注销和恢复出厂设置界面</li>
+            <li>用于管理 PIN 和设备访问的设备锁定/解锁界面</li>
+            <li>用于检查设备上存储的安全事件的审计日志查看器</li>
+            <li>用于查看 FIDO 证明证书的证明证书查看器</li>
+            <li>原生 CCID（PC/SC）传输层，带用于智能卡应用的 APDU/TLV 编解码器</li>
+            <li>容器化 AppImage 构建，支持自动更新</li>
+            <li>重新组织侧边栏，为所有新管理界面添加条目</li>
+        </ul>
+        </description>
+    </release>
+    <release version="0.7.1" date="2026-07-19">
+        <url type="details">https://github.com/librekeys/picoforge/releases/tag/v0.7.1</url>
+        <description translate="no">
+        <p>0.7.1 版本</p>
+        <ul>
+            <li>添加对 RS-Key 固件的支持</li>
+            <li>自动检测固件设备的连接</li>
+            <li>重置 FIDO 存储并清除通行密钥</li>
+            <li>修复固件设备配置过程中的小错误和竞态条件</li>
+        </ul>
+        </description>
+    </release>
+    <release version="0.5.0" date="2026-03-06">
+        <url type="details">https://github.com/librekeys/picoforge/releases/tag/v0.5.0</url>
+        <description translate="no">
+        <p>0.5.0 版本</p>
+        <ul>
+            <li>添加对 LibreKeys One 固件版本 7.4.2 的支持</li>
+            <li>添加对 pico-fido 固件版本 7.4 的支持</li>
+            <li>改进侧边栏处理</li>
+            <li>修复解析存储的通行密钥时应用程序崩溃的问题</li>
+        </ul>
+        </description>
+    </release>
+    <release version="0.4.1" date="2026-02-22">
+        <url type="details">https://github.com/librekeys/picoforge/releases/tag/v0.4.1</url>
+        <description translate="no">
+        <p>0.4.1 版本</p>
+        <ul>
+            <li>弃用 Tauri，改用 GPUI 作为应用程序的 GUI</li>
+            <li>改进通行密钥管理界面</li>
+        </ul>
+        </description>
+    </release>
+  </releases>
+
+</component>

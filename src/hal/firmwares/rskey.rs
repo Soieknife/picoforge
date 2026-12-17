@@ -1,0 +1,44 @@
+//! RS-Key 固件能力配置。
+
+use crate::hal::common::FirmwareVersion;
+use crate::hal::firmwares::FirmwareTrait;
+use crate::hal::types::FirmwareType;
+
+#[derive(Debug, Clone)]
+pub struct RSKeyFirmware {
+    version: FirmwareVersion,
+}
+
+impl RSKeyFirmware {
+    pub fn new(version: FirmwareVersion) -> Self {
+        Self { version }
+    }
+}
+
+impl FirmwareTrait for RSKeyFirmware {
+    fn firmware_type(&self) -> FirmwareType {
+        FirmwareType::RSKey
+    }
+
+    fn version(&self) -> &FirmwareVersion {
+        &self.version
+    }
+
+    /// RS-Key 不接受 PicoForge 的旧版硬件配置命令路径。
+    fn supports_legacy_fido_hardware_config(&self) -> bool {
+        false
+    }
+
+    /// RS-Key 的配置支持通过 CTAPHID `0x41` CONFIG_READ 探测来检查，而不是依据 SDK 版本。
+    fn supports_fido_config_write(&self) -> bool {
+        true
+    }
+
+    fn supports_rs_key_vendor_command(&self) -> bool {
+        true
+    }
+
+    fn supports_rescue_channel(&self) -> bool {
+        true
+    }
+}

@@ -1,0 +1,29 @@
+name: "同步文档到 Wiki"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - .github/workflows/wiki-sync.yml
+
+concurrency:
+  group: publish-wiki
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  update-wiki:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+
+      - name: 推送到 Wiki
+        uses: Andrew-Chen-Wang/github-wiki-action@v5
+        with:
+          path: docs
+          token: ${{ secrets.WIKI_SYNC_PAT_TOKEN }}
+          commit-message: "从主仓库同步文档：${{ github.event.head_commit.message }}"

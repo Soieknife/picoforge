@@ -1,0 +1,50 @@
+name: "构建并填充缓存"
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - package.nix
+  workflow_dispatch:
+jobs:
+  build:
+    strategy:
+      matrix:
+        cachixName:
+          - librekeys
+        nixPath:
+          - nixpkgs=https://github.com/NixOS/nixpkgs/archive/refs/heads/nixpkgs-unstable.tar.gz
+          - nixpkgs=https://github.com/NixOS/nixpkgs/archive/refs/heads/nixos-unstable.tar.gz
+          - nixpkgs=https://github.com/NixOS/nixpkgs/archive/refs/heads/nixos-26.05.tar.gz
+    runs-on: ubuntu-latest
+    steps:
+    - name: 检出仓库
+      uses: actions/checkout@v7
+    - name: 安装 Nix
+      uses: cachix/install-nix-action@v31
+      with:
+        nix_path: "${{ matrix.nixPath }}"
+        extra_nix_config: |
+          experimental-features = nix-command flakes
+          access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+    - name: 显示 nixpkgs 版本
+      run: nix-instantiate --eval -E '(import <nixpkgs> {}).lib.version'
+    - name: 配置 Cachix
+      uses: cachix/cachix-action@v17
+      # 请勿在此替换 <YOUR_CACHIX_NAME>！
+      if: ${{ matrix.cachixName != '<YOUR_CACHIX_NAME>' }}
+      with:
+        name: ${{ matrix.cachixName }}
+        signingKey: '${{ secrets.CACHIX_SIGNING_KEY }}'
+        authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
+    - name: 检查求值
+      run: |
+        nix-env -f . -qa \* --meta --xml \
+          --allowed-uris https://static.rust-lang.org \
+          --option restrict-eval true \
+          --option allow-import-from-derivation true \
+          --drv-path --show-trace \
+          -I nixpkgs=$(nix-instantiate --find-file nixpkgs) \
+          -I $PWD
+    - name: 构建 Nix 包
+      run: nix shell -f '<nixpkgs>' nix-build-uncached -c nix-build-uncached ci.nix -A cacheOutputs
