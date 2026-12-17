@@ -139,7 +139,9 @@ jobs:
       - name: 构建 AppImage
         if: matrix.build_type == 'appimage'
         run: |
-          IMAGE_NAME="ghcr.io/${{ github.repository_owner }}/picoforge-appimage-builder:${{ matrix.appimage_variant }}"
+          # GHCR 要求仓库名小写，先将 owner 转为小写
+          OWNER="${{ github.repository_owner }}"
+          IMAGE_NAME="ghcr.io/${OWNER,,}/picoforge-appimage-builder:${{ matrix.appimage_variant }}"
           echo "正在拉取容器：${IMAGE_NAME}"
           podman pull "${IMAGE_NAME}"
           mkdir -p target/release

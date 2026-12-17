@@ -100,7 +100,8 @@ jobs:
         env:
           APPIMAGE_VARIANT: ${{ matrix.appimage_variant }}
         run: |
-          image="ghcr.io/${GITHUB_REPOSITORY_OWNER}/picoforge-appimage-builder:${APPIMAGE_VARIANT}"
+          OWNER="${GITHUB_REPOSITORY_OWNER}"
+          image="ghcr.io/${OWNER,,}/picoforge-appimage-builder:${APPIMAGE_VARIANT}"
           podman run --rm \
             -e PICOFORGE_EDGE_SHA \
             -v "${GITHUB_WORKSPACE}:/workspace:z" \
